@@ -14,11 +14,13 @@ esphome:
   name_add_mac_suffix: true
   friendly_name: AB BLE Gateway V4
   min_version: 2026.10.2
+  includes:
+    - <esp_bt.h>
   # Home Assistant shows "<model> by <manufacturer>" from "<manufacturer>.<model>".
   # Keep the version in sync with custom_components/ab_nordic/manifest.json.
   project:
     name: April Brother.AB BLE Gateway V4
-    version: "1.1.0"
+    version: "1.2.0"
   on_boot:
     # Reset the Ethernet PHY the way the stock firmware does, before the
     # Ethernet driver starts: GPIO13 disabled ~110 ms, low ~20 ms, then high.
@@ -59,6 +61,21 @@ esphome:
                     - ethernet.disable:
                     - wifi.enable:
         - lambda: id(network_ready) = true;
+    # Raise the ESP32's Bluetooth transmit power from the +3 dBm default to the
+    # +9 dBm maximum, once the controller is up. Helps peripherals hear
+    # connection requests; it does not improve what the ESP32 receives.
+    - priority: -100
+      then:
+        - wait_until:
+            condition:
+              lambda: return esp_bt_controller_get_status() == ESP_BT_CONTROLLER_STATUS_ENABLED;
+            timeout: 60s
+        - lambda: |-
+            for (int type = ESP_BLE_PWR_TYPE_CONN_HDL0; type <= ESP_BLE_PWR_TYPE_DEFAULT; type++) {
+              if (type == ESP_BLE_PWR_TYPE_ADV) continue;
+              esp_err_t err = esp_ble_tx_power_set(static_cast<esp_ble_power_type_t>(type), ESP_PWR_LVL_P9);
+              if (err != ESP_OK) ESP_LOGE("ble_tx_power", "type %d: error %d", type, err);
+            }
 
 esp32:
   board: esp32dev

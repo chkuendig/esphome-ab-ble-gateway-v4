@@ -27,7 +27,7 @@ Configuration: `ab-ble-gateway-v4.yaml`.
 | --- | --- |
 | Wi-Fi | Imports stock personal Wi-Fi; Improv provisioning over UART0 |
 | Network select | **Automatic**: Ethernet only without saved Wi-Fi; **Wi-Fi** or **Ethernet**: explicit selection; changes restart the gateway |
-| ESP32 Bluetooth proxy | Passive scanning; active GATT, one connection slot |
+| ESP32 Bluetooth proxy | Passive scanning; active GATT, one connection slot; transmit power +9 dBm (maximum) |
 | nRF52832 UART | `serial_proxy` port `Nordic scanner`; HA starts and decodes scanning |
 | Native API and OTA | Encrypted, per-device key; OTA TCP 3232 |
 | Software buttons | **Accept firmware**, **Restore stock firmware**, **Restart** |
